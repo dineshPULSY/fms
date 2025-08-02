@@ -1,0 +1,40 @@
+{
+  "name": "rice-paddy-management-app",
+  "version": "1.0.0",
+  "description": "Comprehensive Rice Paddy Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "server": "nodemon server.js",
+    "client": "cd client && npm start",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "build": "cd client && npm run build",
+    "install-client": "cd client && npm install",
+    "seed-demo": "node seedDemo.js",
+    "docker:build": "docker build -t fms-app .",
+    "docker:run": "docker run -p 5000:5000 --env-file .env.production fms-app",
+    "docker:compose": "docker-compose up --build"
+  },
+  "keywords": [
+    "rice",
+    "farming",
+    "agriculture",
+    "management"
+  ],
+  "author": "Rice Paddy Management Team",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.5.0",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "nodemon": "^3.0.1"
+  }
+}
