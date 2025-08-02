@@ -20,6 +20,23 @@ router.get('/', auth, async (req, res) => {
   }
 });
 
+// Get low stock alerts
+router.get('/low-stock', auth, async (req, res) => {
+  try {
+    const userFarms = await Farm.find({ owner: req.userId }).select('_id');
+    const farmIds = userFarms.map(farm => farm._id);
+    
+    const lowStockItems = await Inventory.find({ 
+      farm: { $in: farmIds },
+      $expr: { $lte: ['$currentStock', '$minimumStock'] }
+    }).populate('farm', 'name');
+    
+    res.json(lowStockItems);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 // Create inventory item
 router.post('/', auth, async (req, res) => {
   try {
@@ -50,6 +67,22 @@ router.put('/:id', auth, async (req, res) => {
     await item.save();
 
     res.json({ message: 'Inventory updated successfully', item });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Delete inventory item
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    const item = await Inventory.findById(req.params.id).populate('farm');
+    
+    if (!item || item.farm.owner.toString() !== req.userId) {
+      return res.status(404).json({ message: 'Inventory item not found' });
+    }
+
+    await Inventory.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Inventory item deleted successfully' });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
